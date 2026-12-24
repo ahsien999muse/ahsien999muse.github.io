@@ -45,7 +45,7 @@ body.night .cloud{opacity:.25}
 .pod{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:4px 8px;min-height:0}
 .unit{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0;transition:opacity .6s,filter .6s}
 body.evening .unit,body.night .unit{opacity:.42;filter:grayscale(.55)}
-.girl{height:min(16.5vh,132px);width:auto;max-width:96%;flex:none;margin-bottom:-14px;z-index:1}
+.girl{height:min(17.5vh,140px);width:auto;max-width:96%;flex:none;margin-bottom:-14px;z-index:1}
 .desk{position:relative;z-index:2;width:98%;height:34px;flex:none;background:linear-gradient(180deg,#c98d54,#a96f3a);border-radius:7px 7px 4px 4px;box-shadow:0 4px 0 #7d5027,0 7px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center}
 .desk:before{content:"";position:absolute;top:-7px;left:4%;right:4%;height:8px;background:#e3ac72;border-radius:4px}
 .plate{background:#fff;color:#6b3f16;font-weight:800;font-size:clamp(11px,1.45vw,15px);padding:2px 12px;border-radius:999px;letter-spacing:2px;box-shadow:0 1px 3px rgba(0,0,0,.25);z-index:3;white-space:nowrap}
@@ -58,9 +58,9 @@ body.evening .unit,body.night .unit{opacity:.42;filter:grayscale(.55)}
 .emptyCell{display:flex;align-items:center;justify-content:center;font-size:clamp(30px,4.5vw,52px);opacity:.95}
 
 /* 人物動作 */
-.girl .head{transform-origin:60px 62px}
-.girl .armL{transform-origin:38px 96px}
-.girl .armR{transform-origin:82px 96px}
+.girl .head{transform-origin:60px 58px}
+.girl .armL{transform-origin:38px 102px}
+.girl .armR{transform-origin:82px 102px}
 .act-typing .armL{animation:typeL .32s ease-in-out infinite alternate}
 .act-typing .armR{animation:typeR .32s ease-in-out infinite alternate-reverse}
 .act-typing .head{animation:nodSmall 1.6s ease-in-out infinite}
@@ -82,7 +82,7 @@ body.evening .unit,body.night .unit{opacity:.42;filter:grayscale(.55)}
 @keyframes spinChair{0%{transform:rotateY(0)}50%{transform:rotateY(38deg)}100%{transform:rotateY(0)}}
 .act-sway .head{animation:sway 2.2s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}
-.eyes{animation:blink 4.6s infinite;transform-origin:60px 56px}
+.eyes{animation:blink 4.6s infinite;transform-origin:60px 58px}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
 
 /* Miru 中央大桌 */
@@ -151,54 +151,61 @@ canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:11}
 </div>
 <script>
 "use strict";
-/* 日系美少女 SVG 產生器：髮型/髮色/服裝/配件各不同 */
+
+/* 團隊辦公室風大頭娃娃：大頭小身、圓臉腮紅、頭像插畫感 */
 function hairBack(style,c){
- if(style==="twin")return '<path d="M34 44 Q14 70 20 118 Q30 124 36 112 Q30 76 40 52Z" fill="'+c+'"/><path d="M86 44 Q106 70 100 118 Q90 124 84 112 Q90 76 80 52Z" fill="'+c+'"/><path d="M32 78 Q28 30 60 26 Q92 30 88 78 L80 60 L40 60Z" fill="'+c+'"/>';
- if(style==="pony")return '<path d="M82 30 Q108 52 100 116 Q90 122 84 108 Q90 62 74 40Z" fill="'+c+'"/><path d="M32 80 Q28 28 60 25 Q92 28 88 80 L79 58 L41 58Z" fill="'+c+'"/>';
- if(style==="bob")return '<path d="M30 92 Q24 28 60 24 Q96 28 90 92 Q82 100 76 88 L44 88 Q38 100 30 92Z" fill="'+c+'"/>';
- if(style==="bun")return '<circle cx="60" cy="20" r="14" fill="'+c+'"/><path d="M32 82 Q28 30 60 27 Q92 30 88 82 L79 58 L41 58Z" fill="'+c+'"/>';
- if(style==="wavy")return '<path d="M30 124 Q20 90 30 66 Q22 40 44 28 Q60 20 76 28 Q98 40 90 66 Q100 90 90 124 Q80 116 82 96 L38 96 Q40 116 30 124Z" fill="'+c+'"/>';
- return '<path d="M28 130 Q22 60 38 34 Q60 20 82 34 Q98 60 92 130 Q84 122 82 92 L38 92 Q36 122 28 130Z" fill="'+c+'"/>'; /* long */
+ var hi='rgba(255,255,255,.35)';
+ if(style==="twin")return '<path d="M26 52 Q4 78 12 132 Q24 140 30 124 Q24 84 34 60Z" fill="'+c+'"/><path d="M94 52 Q116 78 108 132 Q96 140 90 124 Q96 84 86 60Z" fill="'+c+'"/><circle cx="27" cy="50" r="10" fill="'+c+'"/><circle cx="93" cy="50" r="10" fill="'+c+'"/><path d="M20 66 Q16 18 60 14 Q104 18 100 66 L90 44 L30 44Z" fill="'+c+'"/><path d="M34 30 Q50 18 72 22" stroke="'+hi+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ if(style==="pony")return '<path d="M92 24 Q122 52 112 128 Q100 136 94 118 Q100 64 80 38Z" fill="'+c+'"/><circle cx="88" cy="28" r="9" fill="'+c+'"/><path d="M20 68 Q16 16 60 13 Q104 16 100 68 L89 44 L31 44Z" fill="'+c+'"/><path d="M34 29 Q52 17 74 22" stroke="'+hi+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ if(style==="bob")return '<path d="M18 96 Q10 16 60 12 Q110 16 102 96 Q92 106 84 92 L36 92 Q28 106 18 96Z" fill="'+c+'"/><path d="M32 30 Q50 16 76 22" stroke="'+hi+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ if(style==="bun")return '<circle cx="60" cy="14" r="16" fill="'+c+'"/><path d="M48 8 Q60 2 72 9" stroke="'+hi+'" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M20 70 Q16 18 60 15 Q104 18 100 70 L89 45 L31 45Z" fill="'+c+'"/>';
+ if(style==="wavy")return '<path d="M20 132 Q8 96 20 70 Q10 34 40 18 Q60 10 80 18 Q110 34 100 70 Q112 96 100 132 Q88 122 90 98 L30 98 Q32 122 20 132Z" fill="'+c+'"/><path d="M32 32 Q50 17 76 23" stroke="'+hi+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ return '<path d="M18 138 Q12 62 32 30 Q60 12 88 30 Q108 62 102 138 Q92 128 90 96 L30 96 Q28 128 18 138Z" fill="'+c+'"/><path d="M33 31 Q52 16 76 23" stroke="'+hi+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
 }
 function girlSVG(p,big){
- var id=big?"miru":"";
  var pupils=big?'<g id="pupils">':'<g>';
+ var skin=p.skin||"#ffe9dc";
  return hairBack(p.style,p.hair)
- +'<path d="M52 82 h16 v12 q-8 5 -16 0Z" fill="#ffd9c4"/>' /* neck */
- +'<g class="armL"><path d="M40 100 Q26 112 28 128" stroke="'+p.outfit+'" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="28" cy="130" r="5.5" fill="#ffe9dc"/></g>'
- +'<g class="armR"><path d="M80 100 Q94 112 92 128" stroke="'+p.outfit+'" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="92" cy="130" r="5.5" fill="#ffe9dc"/></g>'
- +'<path d="M38 150 L42 102 Q60 92 78 102 L82 150Z" fill="'+p.outfit+'"/>' /* torso */
- +'<path d="M48 96 L60 108 L72 96 L68 90 Q60 95 52 90Z" fill="#ffffff"/>' /* collar */
- +'<path d="M60 104 l-9 -6 v12Z M60 104 l9 -6 v12Z" fill="'+p.accent+'"/><circle cx="60" cy="104" r="3.4" fill="'+p.accent+'"/>' /* bow */
+ +'<rect x="52" y="80" width="16" height="14" rx="6" fill="'+skin+'"/>'
+ +'<g class="armL"><path d="M38 102 Q22 112 24 128" stroke="'+p.outfit+'" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="24" cy="130" r="6.5" fill="'+skin+'"/></g>'
+ +'<g class="armR"><path d="M82 102 Q98 112 96 128" stroke="'+p.outfit+'" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="96" cy="130" r="6.5" fill="'+skin+'"/></g>'
+ +'<path d="M34 150 L40 104 Q60 94 80 104 L86 150Z" fill="'+p.outfit+'"/>'
+ +'<path d="M40 104 Q60 96 80 104 L82 116 Q60 108 38 116Z" fill="rgba(255,255,255,.45)"/>'
+ +'<path d="M47 98 L60 112 L73 98 L68 91 Q60 97 52 91Z" fill="#ffffff"/>'
+ +'<path d="M60 108 l-10 -7 v14Z M60 108 l10 -7 v14Z" fill="'+p.accent+'"/><circle cx="60" cy="108" r="3.8" fill="'+p.accent+'"/>'
  +'<g class="head">'
- +'<ellipse cx="60" cy="58" rx="27" ry="29" fill="#ffe9dc"/>'
- +'<path d="M33 56 Q34 28 60 27 Q86 28 87 56 Q78 38 68 46 Q62 34 52 44 Q40 36 33 56Z" fill="'+p.hair+'"/>' /* bangs */
- +'<path d="M33 52 Q30 78 38 92 L44 88 Q38 68 39 50Z" fill="'+p.hair+'"/><path d="M87 52 Q90 78 82 92 L76 88 Q82 68 81 50Z" fill="'+p.hair+'"/>' /* side locks */
+ +'<circle cx="24" cy="58" r="7" fill="'+skin+'"/><circle cx="96" cy="58" r="7" fill="'+skin+'"/>'
+ +'<ellipse cx="60" cy="54" rx="37" ry="36" fill="'+skin+'"/>'
+ +'<path d="M23 52 Q25 16 60 15 Q95 16 97 52 Q90 32 78 42 Q72 26 60 40 Q48 26 42 42 Q30 32 23 52Z" fill="'+p.hair+'"/>'
+ +'<path d="M24 48 Q20 78 30 96 L38 90 Q31 66 33 46Z" fill="'+p.hair+'"/><path d="M96 48 Q100 78 90 96 L82 90 Q89 66 87 46Z" fill="'+p.hair+'"/>'
+ +'<path d="M36 28 Q50 18 68 21" stroke="rgba(255,255,255,.4)" stroke-width="4" fill="none" stroke-linecap="round"/>'
  +'<g class="eyes">'+pupils
- +'<ellipse cx="49" cy="60" rx="4.6" ry="6.4" fill="'+p.eyes+'"/><ellipse cx="71" cy="60" rx="4.6" ry="6.4" fill="'+p.eyes+'"/>'
- +'<circle cx="50.6" cy="57.4" r="1.8" fill="#fff"/><circle cx="72.6" cy="57.4" r="1.8" fill="#fff"/>'
- +'<circle cx="47.8" cy="63" r="1" fill="#fff" opacity=".85"/><circle cx="69.8" cy="63" r="1" fill="#fff" opacity=".85"/></g>'
- +'<path d="M43 54 Q49 50 55 54 M65 54 Q71 50 77 54" stroke="#5a3a2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>' /* lashes/brows */
- +'<ellipse cx="41" cy="70" rx="6" ry="3.6" fill="#ffb3c7" opacity=".85"/><ellipse cx="79" cy="70" rx="6" ry="3.6" fill="#ffb3c7" opacity=".85"/>'
- +(big?'<path id="mouth" d="M54 74 Q60 79 66 74" stroke="#c2556a" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
-      :'<path d="M55 74 Q60 78 65 74" stroke="#c2556a" stroke-width="2.2" fill="none" stroke-linecap="round"/>')
- +'<text x="80" y="38" font-size="16">'+p.icon+'</text>'
+ +'<ellipse cx="46" cy="58" rx="5.6" ry="8" fill="'+p.eyes+'"/><ellipse cx="74" cy="58" rx="5.6" ry="8" fill="'+p.eyes+'"/>'
+ +'<circle cx="48" cy="54.6" r="2.3" fill="#fff"/><circle cx="76" cy="54.6" r="2.3" fill="#fff"/>'
+ +'<circle cx="44.2" cy="62" r="1.3" fill="#fff" opacity=".9"/><circle cx="72.2" cy="62" r="1.3" fill="#fff" opacity=".9"/></g>'
+ +'<path d="M38 51 Q46 46 54 51 M66 51 Q74 46 82 51" stroke="#5a3a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+ +'<path d="M39 44 Q46 41 53 44 M67 44 Q74 41 81 44" stroke="rgba(90,58,42,.55)" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+ +'<ellipse cx="35" cy="70" rx="8" ry="4.6" fill="#ffb3c7" opacity=".9"/><ellipse cx="85" cy="70" rx="8" ry="4.6" fill="#ffb3c7" opacity=".9"/>'
+ +'<path d="M60 64 q2 3 0 5" stroke="#e8a58c" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+ +(big?'<path id="mouth" d="M52 76 Q60 83 68 76" stroke="#c2556a" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+      :'<path d="M53 76 Q60 82 67 76" stroke="#c2556a" stroke-width="2.6" fill="none" stroke-linecap="round"/>')
+ +'<text x="86" y="34" font-size="17">'+p.icon+'</text>'
  +'</g>'
- +(big?'<path d="M40 96 Q60 108 80 96 L84 112 Q60 124 36 112Z" fill="#ffb020"/><text x="53" y="132" font-size="15">⭐</text>':""); /* Miru 暖金圍巾 */
+ +(big?'<path d="M36 98 Q60 112 84 98 L88 116 Q60 130 32 116Z" fill="#ffb020"/><path d="M36 98 Q60 112 84 98" stroke="#e08a00" stroke-width="3" fill="none"/><text x="52" y="140" font-size="16">⭐</text>':"");
 }
 /* 11 位員工全員：珠珠 雅英 悠亞 愛里 多慧 世星 加帆 星垠 小愉 襄襄 荷律 */
 var staff=[
- {name:"珠珠",hair:"#f28bb4",style:"twin",outfit:"#ffd9e8",accent:"#e85d92",eyes:"#8a3a5a",icon:"🎀"},
- {name:"雅英",hair:"#5a4a8a",style:"long",outfit:"#d9d2f2",accent:"#7a68c2",eyes:"#3a2f66",icon:"🎧"},
- {name:"悠亞",hair:"#f2a65a",style:"wavy",outfit:"#ffe3c2",accent:"#e8873a",eyes:"#8a5220",icon:"🌸"},
- {name:"愛里",hair:"#7a5230",style:"bun",outfit:"#d8ecd2",accent:"#5a9e52",eyes:"#4a3220",icon:"📖"},
- {name:"多慧",hair:"#3a6ab8",style:"pony",outfit:"#d2e4fa",accent:"#3a7bd5",eyes:"#234a7a",icon:"🎮"},
- {name:"世星",hair:"#2a8a84",style:"bob",outfit:"#cdefec",accent:"#1f9e96",eyes:"#175a56",icon:"💻"},
- {name:"加帆",hair:"#c23a3a",style:"pony",outfit:"#fad2d2",accent:"#d64545",eyes:"#6e2222",icon:"🧢"},
- {name:"星垠",hair:"#9a6ad6",style:"wavy",outfit:"#e8dcfa",accent:"#8a5ad6",eyes:"#52307a",icon:"✈️"},
- {name:"小愉",hair:"#e85d9e",style:"twin",outfit:"#ffd2e8",accent:"#d63a82",eyes:"#7a2450",icon:"🎤"},
- {name:"襄襄",hair:"#d6a82a",style:"long",outfit:"#faefc2",accent:"#c2941a",eyes:"#6e5210",icon:"🪙"},
- {name:"荷律",hair:"#4a9ad6",style:"bob",outfit:"#d2ecfa",accent:"#2a86c2",eyes:"#1f4a6e",icon:"🗣️"}
+ {name:"珠珠",skin:"#ffe9dc",hair:"#f28bb4",style:"twin",outfit:"#ffd9e8",accent:"#e85d92",eyes:"#8a3a5a",icon:"🎀"},
+ {name:"雅英",skin:"#fff0e2",hair:"#5a4a8a",style:"long",outfit:"#d9d2f2",accent:"#7a68c2",eyes:"#3a2f66",icon:"🎧"},
+ {name:"悠亞",skin:"#ffe3d0",hair:"#f2a65a",style:"wavy",outfit:"#ffe3c2",accent:"#e8873a",eyes:"#8a5220",icon:"🌸"},
+ {name:"愛里",skin:"#ffe9dc",hair:"#7a5230",style:"bun",outfit:"#d8ecd2",accent:"#5a9e52",eyes:"#4a3220",icon:"📖"},
+ {name:"多慧",skin:"#fff0e2",hair:"#3a6ab8",style:"pony",outfit:"#d2e4fa",accent:"#3a7bd5",eyes:"#234a7a",icon:"🎮"},
+ {name:"世星",skin:"#ffe3d0",hair:"#2a8a84",style:"bob",outfit:"#cdefec",accent:"#1f9e96",eyes:"#175a56",icon:"💻"},
+ {name:"加帆",skin:"#ffe9dc",hair:"#c23a3a",style:"pony",outfit:"#fad2d2",accent:"#d64545",eyes:"#6e2222",icon:"🧢"},
+ {name:"星垠",skin:"#fff0e2",hair:"#9a6ad6",style:"wavy",outfit:"#e8dcfa",accent:"#8a5ad6",eyes:"#52307a",icon:"✈️"},
+ {name:"小愉",skin:"#ffe9dc",hair:"#e85d9e",style:"twin",outfit:"#ffd2e8",accent:"#d63a82",eyes:"#7a2450",icon:"🎤"},
+ {name:"襄襄",skin:"#ffe3d0",hair:"#d6a82a",style:"long",outfit:"#faefc2",accent:"#c2941a",eyes:"#6e5210",icon:"🪙"},
+ {name:"荷律",skin:"#fff0e2",hair:"#4a9ad6",style:"bob",outfit:"#d2ecfa",accent:"#2a86c2",eyes:"#1f4a6e",icon:"🗣️"}
 ];
 var acts=["act-typing","act-nod","act-coffee","act-typing","act-sway","act-typing","act-stretch","act-nod","act-coffee","act-typing","act-sway"];
 function unit(p,i){
