@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Miru 桌面小辦公室</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:linear-gradient(180deg,#1b2a4a,#2c4a7c);color:#fff;overflow:hidden}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:14px 18px;gap:8px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#clock{font-size:clamp(38px,6vw,64px);font-weight:800;line-height:1;letter-spacing:1px}
+#date{opacity:.85;font-size:clamp(13px,1.8vw,18px);margin-top:4px}
+#status{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:8px 14px;border-radius:999px;font-size:14px}
+#scene{position:relative;flex:1;min-height:0;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#ffe3b3 0%,#ffd1dc 55%,#c9a7eb 100%);transition:background 1s}
+body.evening #scene{background:linear-gradient(180deg,#f7a56b,#c86b98 60%,#5b4a8a)}
+body.night #scene{background:linear-gradient(180deg,#16213f,#24365e 60%,#3a2f5e)}
+.window{position:absolute;top:5%;left:50%;transform:translateX(-50%);width:min(46%,520px);height:52%;background:linear-gradient(180deg,#bfe6ff,#eaf7ff);border:8px solid #fff;border-radius:18px;overflow:hidden}
+body.evening .window{background:linear-gradient(180deg,#ffb36b,#ffe0b3)}
+body.night .window{background:linear-gradient(180deg,#101c38,#24365e)}
+.sun{position:absolute;width:64px;height:64px;border-radius:50%;background:#ffd93d;top:12%;right:12%;box-shadow:0 0 34px #ffd93d}
+body.night .sun{background:#f4f1de;box-shadow:0 0 22px #fff;width:44px;height:44px}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.9;width:110px;height:30px;top:22%;left:8%}
+.cloud:before{content:"";position:absolute;background:#fff;width:52px;height:52px;border-radius:50%;top:-26px;left:22px}
+body.night .cloud{opacity:.25}
+.tree{position:absolute;right:4%;bottom:16%;font-size:64px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+.floor{position:absolute;left:0;right:0;bottom:0;height:20%;background:rgba(120,72,40,.35)}
+.staff{position:absolute;bottom:13%;width:11.5%;text-align:center;transition:opacity .6s,filter .6s}
+.staff.left{left:1.5%}.staff.right{right:1.5%}
+.staff .row{display:flex;flex-direction:column;gap:2px}
+.person{display:flex;flex-direction:column;align-items:center}
+.person svg{width:min(64px,7.5vw);height:auto;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.desk{background:#8a5a33;color:#fff;font-size:12px;padding:2px 0 3px;border-radius:6px 6px 3px 3px;width:88%;margin-top:-6px;box-shadow:0 3px 0 #6e4525}
+body.evening .staff,body.night .staff{opacity:.45;filter:grayscale(.5)}
+#miruWrap{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);text-align:center;cursor:pointer;z-index:5}
+#miru{width:min(240px,30vw);height:auto;transition:transform .25s}
+#bubble{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);background:#fff;color:#234;padding:9px 14px;border-radius:16px;font-size:15px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#bubble:after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+#quote{text-align:center;font-size:clamp(14px,2vw,19px);opacity:.95}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+button{border:0;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)}
+button.primary{background:#22b8f0;color:#fff;border:0}
+button.gold{background:#ffb020;color:#5a3a00;border:0}
+button:active{transform:scale(.97)}
+#note{text-align:center;font-size:12px;opacity:.75}
+#cam{position:absolute;right:10px;top:10px;width:96px;border-radius:12px;opacity:.85;display:none;z-index:6;transform:scaleX(-1)}
+canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:8}
+@media (max-width:700px){.staff{width:17%}.person svg{width:42px}.desk{font-size:10px}#miru{width:170px}.tree{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<div><div id="clock">--:--</div><div id="date">台北</div></div>
+<div id="status">● 上班中 · 團隊陪你</div>
+</header>
+<div id="scene">
+<div class="window"><div class="sun"></div><div class="cloud"></div></div>
+<div class="tree">🎄</div>
+<div class="floor"></div>
+<div class="staff left" id="staffL"></div>
+<div class="staff right" id="staffR"></div>
+<video id="cam" autoplay playsinline muted></video>
+<div id="miruWrap" title="點我一下，我跟你說話">
+<div id="bubble">點我一下，我跟你說話</div>
+<svg id="miru" viewBox="0 0 200 230" aria-label="Miru">
+<g id="miruAll">
+<path d="M35 210 Q25 90 55 45 Q100 8 145 45 Q175 90 165 210 Q150 222 138 205 L62 205 Q50 222 35 210Z" fill="#5ec8f2"/>
+<path d="M100 18 Q108 2 122 6 Q112 14 110 26Z" fill="#5ec8f2"/>
+<ellipse cx="100" cy="88" rx="52" ry="48" fill="#ffe9dc"/>
+<path d="M48 82 Q50 34 100 32 Q150 34 152 82 Q132 52 112 66 Q100 48 84 64 Q62 50 48 82Z" fill="#7fd4f7"/>
+<text x="140" y="52" font-size="26">⭐</text>
+<g id="pupils"><circle cx="80" cy="92" r="8" fill="#234"/><circle cx="120" cy="92" r="8" fill="#234"/><circle cx="83" cy="89" r="2.6" fill="#fff"/><circle cx="123" cy="89" r="2.6" fill="#fff"/></g>
+<ellipse cx="64" cy="108" rx="11" ry="7" fill="#ffb3c7"/><ellipse cx="136" cy="108" rx="11" ry="7" fill="#ffb3c7"/>
+<path id="mouth" d="M90 112 Q100 121 110 112" stroke="#c25" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path d="M62 140 Q100 158 138 140 L144 162 Q100 180 56 162Z" fill="#ffb020"/>
+<path d="M68 168 Q100 156 132 168 L138 214 Q100 226 62 214Z" fill="#aee3fb"/>
+<text x="90" y="202" font-size="20">⭐</text>
+<g id="armL"><path d="M66 176 Q44 190 40 208" stroke="#ffe9dc" stroke-width="13" fill="none" stroke-linecap="round"/></g>
+<g id="armR"><path d="M134 176 Q156 190 160 208" stroke="#ffe9dc" stroke-width="13" fill="none" stroke-linecap="round"/></g>
+</g>
+</svg>
+</div>
+<canvas id="fx"></canvas>
+</div>
+<div id="quote">「休息不是偷懶，是為了走更遠。」</div>
+<div class="controls">
+<button class="primary" id="camBtn">開啟鏡頭看我</button>
+<button id="talkBtn">跟我說話</button>
+<button class="gold" id="fwBtn">煙火慶祝</button>
+<button id="fsBtn">全螢幕</button>
+<button data-mode="now">現在</button><button data-mode="day">白天</button><button data-mode="evening">傍晚下班</button><button data-mode="night">深夜</button>
+</div>
+<div id="note">鏡頭影像只在這台裝置本地運算，不上傳、不儲存。iPad：Safari 分享 → 加入主畫面。</div>
+</div>
+<script>
+"use strict";
+var staff=[["珠珠","#f28bb4","🎀"],["雅英","#8a6fd6","🎧"],["悠亞","#f2a65a","🌸"],["愛里","#7bc47f","📖"],["多慧","#5aa7e8","🎮"],["世星","#4ac2b8","💻"],["加帆","#e86a6a","🧢"],["星垠","#b48be8","✈️"],["小愉","#f27bb0","🎤"],["襄襄","#e8c24a","🪙"],["荷律","#6ab8e8","🗣️"]];
+function person(name,color,icon,i){
+ return '<div class="person"><svg viewBox="0 0 100 105" style="animation-delay:'+(i*0.23)+'s">'
+ +'<path d="M22 98 Q18 40 50 30 Q82 40 78 98Z" fill="'+color+'"/>'
+ +'<circle cx="50" cy="48" r="27" fill="#ffe9dc"/>'
+ +'<path d="M23 46 Q26 18 50 18 Q74 18 77 46 Q64 30 50 38 Q36 30 23 46Z" fill="'+color+'"/>'
+ +'<circle cx="41" cy="50" r="3.6" fill="#234"/><circle cx="59" cy="50" r="3.6" fill="#234"/>'
+ +'<ellipse cx="33" cy="58" rx="6" ry="3.8" fill="#ffb3c7"/><ellipse cx="67" cy="58" rx="6" ry="3.8" fill="#ffb3c7"/>'
+ +'<path d="M45 60 Q50 65 55 60" stroke="#c25" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+ +'<text x="66" y="26" font-size="17">'+icon+'</text></svg>'
+ +'<div class="desk">'+name+'</div></div>';
+}
+var L="",R="";
+staff.forEach(function(s,i){var h=person(s[0],s[1],s[2],i);if(i<6)L+=h;else R+=h;});
+document.getElementById("staffL").innerHTML='<div class="row">'+L+'</div>';
+document.getElementById("staffR").innerHTML='<div class="row">'+R+'</div>';
+
+var mode="now";
+function taipei(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Taipei"}));}
+function tick(){
+ var d=taipei(),h=d.getHours(),m=d.getMinutes();
+ document.getElementById("clock").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+ var wk=["日","一","二","三","四","五","六"][d.getDay()];
+ document.getElementById("date").textContent=(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · 星期"+wk+" · 台北";
+ var phase=mode;
+ if(mode==="now"){phase=(h>=8&&h<17||(h===17&&m<30))?"day":(h>=17&&h<22?"evening":"night");}
+ document.body.className=phase==="day"?"":phase;
+ document.getElementById("status").textContent=phase==="day"?"● 上班中 · 團隊陪你":phase==="evening"?"● 下班了 · 我陪你":"● 深夜 · 我在窗邊陪你";
+}
+setInterval(tick,1000);tick();
+document.querySelectorAll("[data-mode]").forEach(function(b){b.onclick=function(){mode=b.dataset.mode;tick();};});
+
+var lines=["老闆，今天也辛苦了。","休息不是偷懶，是為了走更遠。","團隊都在，你放心。","喝口水，眼睛休息一下。","一步一步來，我們會賺回來的。","我在這裡陪你。"];
+var li=0,bubble=document.getElementById("bubble");
+function say(t){bubble.textContent=t;try{var u=new SpeechSynthesisUtterance(t);u.lang="zh-TW";u.rate=0.95;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function talk(){say(lines[li++%lines.length]);wave();}
+document.getElementById("talkBtn").onclick=talk;
+document.getElementById("miruWrap").onclick=talk;
+
+var pupils=document.getElementById("pupils"),miru=document.getElementById("miru"),armR=document.getElementById("armR");
+var lookX=0,lookY=0,scale=1,sleeping=false;
+function render(){
+ pupils.setAttribute("transform","translate("+(lookX*7)+" "+(lookY*5)+")");
+ miru.style.transform="rotate("+(lookX*4)+"deg) scale("+scale+")";
+}
+function wave(){armR.setAttribute("transform","rotate(-38 134 176)");setTimeout(function(){armR.removeAttribute("transform");},1400);}
+setInterval(function(){if(!sleeping){pupils.style.opacity="0.15";setTimeout(function(){pupils.style.opacity="1";},140);}},3400);
+
+document.addEventListener("pointermove",function(e){
+ if(camOn)return;
+ lookX=(e.clientX/innerWidth-0.5)*2;lookY=(e.clientY/innerHeight-0.5)*2;render();
+});
+
+var camOn=false,lastSeen=Date.now(),baseX=null,baseY=null,calibUntil=0;
+var video=document.getElementById("cam");
+var cv=document.createElement("canvas");cv.width=96;cv.height=72;
+var cx2=cv.getContext("2d",{willReadFrequently:true});
+document.getElementById("camBtn").onclick=async function(){
+ if(camOn)return;
+ try{
+  var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+  video.srcObject=stream;video.style.display="block";camOn=true;
+  calibUntil=Date.now()+2000;baseX=null;
+  say("看著螢幕中央兩秒，我校正眼神。");
+  requestWake();track();
+ }catch(e){
+  say("鏡頭被封鎖了，檢查 Safari 網站設定相機允許。");
+  bubble.textContent="鏡頭被封鎖：Safari 網址列設定 → 相機 → 允許，再重新整理。";
+ }
+};
+function track(){
+ if(!camOn)return;
+ try{
+  cx2.drawImage(video,0,0,96,72);
+  var img=cx2.getImageData(0,0,96,72).data,sx=0,sy=0,n=0;
+  for(var y=0;y<72;y+=2)for(var x=0;x<96;x+=2){
+   var i=(y*96+x)*4,r=img[i],g=img[i+1],b=img[i+2];
+   if(r>95&&g>40&&b>20&&r>g&&r>b&&Math.max(r,g,b)-Math.min(r,g,b)>15&&Math.abs(r-g)>15){sx+=x;sy+=y;n++;}
+  }
+  if(n>60){
+   var fx=sx/n/96,fy=sy/n/72;
+   if(Date.now()<calibUntil||baseX===null){baseX=fx;baseY=fy;}
+   lookX=Math.max(-1,Math.min(1,(baseX-fx)*4));
+   lookY=Math.max(-1,Math.min(1,(fy-baseY)*4));
+   scale=n>900?1.14:1.0;
+   if(sleeping){sleeping=false;bubble.textContent="你回來啦！";wave();}
+   lastSeen=Date.now();render();
+  }else if(Date.now()-lastSeen>30000&&!sleeping){
+   sleeping=true;bubble.textContent="Zzz…我先瞇一下，你回來叫我。";lookY=0.7;render();
+  }
+ }catch(e){}
+ requestAnimationFrame(function(){setTimeout(track,120);});
+}
+async function requestWake(){try{if("wakeLock" in navigator)await navigator.wakeLock.request("screen");}catch(e){}}
+document.addEventListener("click",requestWake,{once:true});
+document.getElementById("fsBtn").onclick=function(){
+ if(document.fullscreenElement)document.exitFullscreen();
+ else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+};
+document.getElementById("fwBtn").onclick=function(){
+ var c=document.getElementById("fx"),scene=document.getElementById("scene");
+ c.width=scene.clientWidth;c.height=scene.clientHeight;
+ var g=c.getContext("2d"),parts=[];
+ for(var k=0;k<5;k++){var ox=c.width*(0.2+0.6*Math.random()),oy=c.height*(0.25+0.3*Math.random());
+  for(var i=0;i<46;i++){var a=Math.random()*6.28,v=1.5+Math.random()*3.4;
+   parts.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:60+Math.random()*30,hue:Math.random()*360});}}
+ (function anim(){
+  g.clearRect(0,0,c.width,c.height);var alive=false;
+  parts.forEach(function(p){if(p.life--<=0)return;alive=true;p.x+=p.vx;p.y+=p.vy;p.vy+=0.045;
+   g.fillStyle="hsl("+p.hue+",95%,65%)";g.beginPath();g.arc(p.x,p.y,2.6,0,6.28);g.fill();});
+  if(alive)requestAnimationFrame(anim);else g.clearRect(0,0,c.width,c.height);
+ })();
+ say("慶祝一下！里程碑達成！");
+};
+render();
+</script>
+</body>
+</html>
