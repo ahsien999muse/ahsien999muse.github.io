@@ -150,45 +150,89 @@ document.addEventListener("pointermove",function(e){
  lookX=(e.clientX/innerWidth-0.5)*2;lookY=(e.clientY/innerHeight-0.5)*2;render();
 });
 
-var camOn=false,lastSeen=Date.now(),baseX=null,baseY=null,calibUntil=0;
+var camOn=false,lastSeen=Date.now(),baseX=null,baseY=null,calibUntil=0,calibDone=false;
+var smoothX=null,smoothY=null,prevFrame=null;
 var video=document.getElementById("cam");
-var cv=document.createElement("canvas");cv.width=96;cv.height=72;
+var W=160,H=120;
+var cv=document.createElement("canvas");cv.width=W;cv.height=H;
 var cx2=cv.getContext("2d",{willReadFrequently:true});
 document.getElementById("camBtn").onclick=async function(){
  if(camOn)return;
  try{
-  var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+  var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:960}},audio:false});
   video.srcObject=stream;video.style.display="block";camOn=true;
-  calibUntil=Date.now()+2000;baseX=null;
-  say("看著螢幕中央兩秒，我校正眼神。");
+  calibUntil=Date.now()+3000;baseX=null;baseY=null;calibDone=false;smoothX=null;smoothY=null;prevFrame=null;
+  say("看著螢幕中央，我校正眼神，最多三秒。");
   requestWake();track();
  }catch(e){
   say("鏡頭被封鎖了，檢查 Safari 網站設定相機允許。");
   bubble.textContent="鏡頭被封鎖：Safari 網址列設定 → 相機 → 允許，再重新整理。";
  }
 };
+function skinScore(r,g,b){
+ // YCbCr 膚色範圍（放寬，遠距離小臉也抓得到）+ RGB 輔助
+ var cb=128-0.168736*r-0.331264*g+0.5*b;
+ var cr=128+0.5*r-0.418688*g-0.081312*b;
+ if(cb>72&&cb<132&&cr>128&&cr<178&&r>55&&r>=g-12&&r>b-5)return 1;
+ if(r>70&&g>35&&b>15&&r>=g&&r>b&&Math.max(r,g,b)-Math.min(r,g,b)>10)return 0.6;
+ return 0;
+}
 function track(){
  if(!camOn)return;
  try{
-  cx2.drawImage(video,0,0,96,72);
-  var img=cx2.getImageData(0,0,96,72).data,sx=0,sy=0,n=0;
-  for(var y=0;y<72;y+=2)for(var x=0;x<96;x+=2){
-   var i=(y*96+x)*4,r=img[i],g=img[i+1],b=img[i+2];
-   if(r>95&&g>40&&b>20&&r>g&&r>b&&Math.max(r,g,b)-Math.min(r,g,b)>15&&Math.abs(r-g)>15){sx+=x;sy+=y;n++;}
+  cx2.drawImage(video,0,0,W,H);
+  var img=cx2.getImageData(0,0,W,H).data;
+  var gray=new Float32Array(W*H);
+  var sx=0,sy=0,sw=0;
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+   var i=(y*W+x)*4,r=img[i],g=img[i+1],b=img[i+2];
+   gray[y*W+x]=(r+g+b)/3;
+   var s=skinScore(r,g,b);
+   if(s>0){
+    // 中央權重：臉通常在畫面中央附近，邊緣雜訊降權
+    var dx=(x/W-0.5)*2,dy=(y/H-0.45)*2;
+    var w=s*(1.25-Math.min(1,Math.sqrt(dx*dx+dy*dy))*0.55);
+    sx+=x*w;sy+=y*w;sw+=w;
+   }
   }
-  if(n>60){
-   var fx=sx/n/96,fy=sy/n/72;
-   if(Date.now()<calibUntil||baseX===null){baseX=fx;baseY=fy;}
-   lookX=Math.max(-1,Math.min(1,(baseX-fx)*4));
-   lookY=Math.max(-1,Math.min(1,(fy-baseY)*4));
-   scale=n>900?1.14:1.0;
+  // 移動偵測輔助：與上一幀差異大的區塊（頭部移動）
+  var mx=0,my=0,mw=0;
+  if(prevFrame){
+   for(var y2=0;y2<H;y2+=2)for(var x2=0;x2<W;x2+=2){
+    var d=Math.abs(gray[y2*W+x2]-prevFrame[y2*W+x2]);
+    if(d>28){var w2=Math.min(1,d/70);mx+=x2*w2;my+=y2*w2;mw+=w2;}
+   }
+  }
+  prevFrame=gray;
+  var found=false,fx=0.5,fy=0.45,area=sw;
+  if(sw>18){fx=(sx/sw)/W;fy=(sy/sw)/H;found=true;}
+  if(mw>10){
+   var mfx=(mx/mw)/W,mfy=(my/mw)/H;
+   if(found){fx=fx*0.72+mfx*0.28;fy=fy*0.72+mfy*0.28;}
+   else if(sw>6){fx=mfx;fy=mfy;found=true;}
+  }
+  var now=Date.now();
+  if(!calibDone){
+   if(found){baseX=baseX===null?fx:baseX*0.7+fx*0.3;baseY=baseY===null?fy:baseY*0.7+fy*0.3;}
+   if(now>=calibUntil){
+    calibDone=true;
+    if(baseX===null){baseX=0.5;baseY=0.45;}
+    bubble.textContent="校正完成，我看著你。";
+   }
+  }
+  if(found&&calibDone){
+   if(smoothX===null){smoothX=fx;smoothY=fy;}
+   smoothX=smoothX*0.62+fx*0.38;smoothY=smoothY*0.62+fy*0.38;
+   lookX=Math.max(-1,Math.min(1,(baseX-smoothX)*6));
+   lookY=Math.max(-1,Math.min(1,(smoothY-baseY)*6));
+   scale=area>2600?1.14:(area>1100?1.07:1.0);
    if(sleeping){sleeping=false;bubble.textContent="你回來啦！";wave();}
-   lastSeen=Date.now();render();
-  }else if(Date.now()-lastSeen>30000&&!sleeping){
+   lastSeen=now;render();
+  }else if(calibDone&&now-lastSeen>30000&&!sleeping){
    sleeping=true;bubble.textContent="Zzz…我先瞇一下，你回來叫我。";lookY=0.7;render();
   }
  }catch(e){}
- requestAnimationFrame(function(){setTimeout(track,120);});
+ requestAnimationFrame(function(){setTimeout(track,80);});
 }
 async function requestWake(){try{if("wakeLock" in navigator)await navigator.wakeLock.request("screen");}catch(e){}}
 document.addEventListener("click",requestWake,{once:true});
