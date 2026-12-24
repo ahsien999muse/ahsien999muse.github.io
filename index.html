@@ -12,6 +12,8 @@ body{font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;backgro
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 #clock{font-size:clamp(38px,6vw,64px);font-weight:800;line-height:1;letter-spacing:1px}
 #date{opacity:.85;font-size:clamp(13px,1.8vw,18px);margin-top:4px}
+#laClock{margin-top:6px;font-size:clamp(15px,2.2vw,21px);font-weight:700;color:#aee3fb}
+#laClock span{opacity:.85;font-weight:400;font-size:.78em}
 #status{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:8px 14px;border-radius:999px;font-size:14px}
 #quota{background:rgba(255,255,255,.14);border:1px solid rgba(255,176,32,.55);padding:7px 16px;border-radius:16px;text-align:center;line-height:1.35}
 #quota .q1{font-size:13px;opacity:.9}
@@ -57,7 +59,7 @@ canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:8}
 <body>
 <div id="app">
 <header>
-<div><div id="clock">--:--</div><div id="date">台北</div></div>
+<div><div id="clock">--:--</div><div id="date">台北</div><div id="laClock">洛杉磯 --:--</div></div>
 <div id="quota"><div class="q1">⏳ 額度重置倒數（週五 17:47）</div><div class="q2" id="quotaCd">--</div><div class="q3" id="quotaRemain"></div></div>
 <div id="status">● 上班中 · 團隊陪你</div>
 </header>
@@ -128,6 +130,10 @@ function tick(){
  document.getElementById("clock").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
  var wk=["日","一","二","三","四","五","六"][d.getDay()];
  document.getElementById("date").textContent=(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · 星期"+wk+" · 台北";
+ var la=new Date(new Date().toLocaleString("en-US",{timeZone:"America/Los_Angeles"}));
+ var lh=la.getHours(),lamp=lh>=12?"PM":"AM",lh12=lh%12||12;
+ var lwk=["日","一","二","三","四","五","六"][la.getDay()];
+ document.getElementById("laClock").innerHTML="洛杉磯 "+lh12+":"+String(la.getMinutes()).padStart(2,"0")+" "+lamp+" <span>"+(la.getMonth()+1)+"/"+la.getDate()+" 星期"+lwk+"</span>";
  var phase=mode;
  if(mode==="now"){phase=(h>=8&&h<17||(h===17&&m<30))?"day":(h>=17&&h<22?"evening":"night");}
  document.body.className=phase==="day"?"":phase;
