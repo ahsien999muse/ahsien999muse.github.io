@@ -7,7 +7,8 @@
 <link rel="icon" href="data:,">
 <title>Yundian Cave — Trial of the Bamboo Grove</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet"></noscript>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;background:#0c1a1c;color:#eef6f2;
@@ -147,6 +148,11 @@
   .kicker{font-size:12px;font-weight:800;letter-spacing:.3em;color:#e8c46a;margin:0 0 4px}
   h1{font-size:clamp(34px,6vw,48px);margin:0 0 4px;font-weight:900;letter-spacing:.04em;line-height:1.12}
   .sub{margin:0 0 14px;font-size:14.5px;line-height:1.65;color:#cfe8e2}
+  #saveBar{margin:0 0 12px;padding:8px 11px;border:1px solid rgba(232,196,106,.4);border-radius:11px;
+    background:rgba(8,22,22,.66);font-size:12.5px;line-height:1.7;color:#cfe8e2}
+  #saveBar .res{display:flex;flex-wrap:wrap;gap:2px 14px}
+  #saveBar b{color:#ffe9b0;font-variant-numeric:tabular-nums}
+  #saveBar .meta{color:#9fc6bd;font-size:11.5px}
   .classRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
   .classCard{position:relative;border:2px solid rgba(255,255,255,.22);background:rgba(10,34,32,.72);border-radius:14px;
     padding:8px 6px 8px;text-align:center}
@@ -182,7 +188,9 @@
   #endTitle{font-size:clamp(29px,7vw,42px);font-weight:900;margin:0 0 2px;line-height:1.15}
   #rating{font-family:"Cinzel",Georgia,serif;font-size:74px;font-weight:900;line-height:1;color:#e8c46a;
     text-shadow:0 0 30px rgba(232,196,106,.55);margin:6px 0}
-  #endReward{font-size:15.5px;font-weight:800;color:#8ff0cb;margin:0 0 16px;line-height:1.6}
+  #endReward{font-size:14.5px;font-weight:800;color:#8ff0cb;margin:0 0 16px;line-height:1.65;overflow-wrap:break-word}
+  #endReward .totals{display:block;margin-top:6px;font-size:12.5px;font-weight:700;color:#cfe8e2}
+  #endReward .tip{display:block;margin-top:6px;font-size:13px;font-weight:600;color:#9fc6bd}
   .statGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:18px;text-align:center}
   .statGrid div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:10px;padding:10px 2px}
   .statGrid b{display:block;font-size:23px;font-variant-numeric:tabular-nums}
@@ -272,6 +280,7 @@
     <p class="kicker">YUNDIAN CAVE · DEMO</p>
     <h1>Trial of the Bamboo Grove</h1>
     <p class="sub">Pick any 3 of the six classes to enter the Bamboo Grove: the Guardian tanks, the Sword chains combos, the Mage controls the field, the Archer snipes, the Shadow bursts from behind, and the Alchemist heals and cleanses. Your pick order sets the 1 / 2 / 3 switch keys — #1 starts under your control while two AI allies fight beside you. Dash out of red telegraphs, build Spirit, and unleash your ultimate. Clear 3 waves and defeat the elite Bamboo Swordsman.</p>
+    <div id="saveBar" aria-label="Cave stores and records"></div>
     <div class="classRow" id="classRow">
       <button class="classCard" type="button" data-cls="0">
         <span class="pickBadge"></span>
@@ -317,7 +326,7 @@
       <div><b>Attack</b>Hold to combo</div><div><b>Buttons</b>Skill / Dash / Jump</div>
       <div><b>Portraits</b>Tap to switch hero</div><div><b>ULT</b>Glows at full Spirit</div>
     </div>
-    <p class="note">Your party shares 5 lives; fallen heroes revive beside an ally after 5 seconds. Hits knock enemies back and briefly stun them — the Sword's third combo hit, Piercing Arrow, and ultimates knock back hardest, while the Stone Golem and Bamboo Swordsman barely budge. When a red telegraph appears, dash or jump clear; the stream slows you down, so cross on the stone bridge. The Guardian blocks damage and taunts the field in Vajra form; the Shadow's stealth and backstabs always crit; the Alchemist's powder bolts seek out your lowest-health ally to heal them. The full game will add cave progression and 5 maps.</p>
+    <p class="note">Your party shares 5 lives — each fall spends one and the fifth fall ends the trial; fallen heroes otherwise revive beside an ally after 5 seconds. Rewards from every finished run are banked in your cave stores above. Hits knock enemies back and briefly stun them — the Sword's third combo hit, Piercing Arrow, and ultimates knock back hardest, while the Stone Golem and Bamboo Swordsman barely budge. When a red telegraph appears, dash or jump clear; the stream slows you down, so cross on the stone bridge. The Guardian blocks damage and taunts the field in Vajra form; the Shadow's stealth and backstabs always crit; the Alchemist's powder bolts seek out your lowest-health ally to heal them. The full game will add cave progression and 5 maps.</p>
   </div>
 </div>
 
@@ -363,6 +372,88 @@ var lerp=function(a,b,t){return a+(b-a)*t;};
 function angDiff(a,b){var d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d;}
 var isTouch=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
 if(isTouch){$('controlsDesktop').classList.add('hidden');$('controlsTouch').classList.remove('hidden');$('joyBase').classList.remove('hidden');$('switchRail').classList.remove('hidden');}
+
+/* ================= save: rewards banked across runs =================
+   localStorage key 'yundian-cave-save', saveVersion 1.
+   Migration only adds missing fields — unknown fields from other
+   versions are preserved, never deleted. */
+var SAVE_KEY='yundian-cave-save';
+var rewardCredited=false; /* one credit per finished run */
+function saveNum(v){v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0;}
+function loadSave(){
+  var raw=null;
+  try{raw=window.localStorage.getItem(SAVE_KEY);}catch(e){}
+  var data={};
+  if(raw){try{var parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object')data=parsed;}catch(e){}}
+  if(typeof data.saveVersion!=='number'||data.saveVersion<1)data.saveVersion=1;
+  if(!data.resources||typeof data.resources!=='object')data.resources={};
+  if(!data.stats||typeof data.stats!=='object')data.stats={};
+  ['spirit','bambooHearts','decorShards','portraitShards','outfitShards'].forEach(function(k){
+    data.resources[k]=saveNum(data.resources[k]);
+  });
+  ['clears','totalRuns','totalKills'].forEach(function(k){
+    data.stats[k]=saveNum(data.stats[k]);
+  });
+  if(['S','A','B','C'].indexOf(data.stats.bestRating)<0)data.stats.bestRating=null;
+  var bt=Number(data.stats.bestTime);
+  data.stats.bestTime=isFinite(bt)&&bt>0?bt:null;
+  return data;
+}
+var saveData=loadSave();
+function persistSave(){
+  try{window.localStorage.setItem(SAVE_KEY,JSON.stringify(saveData));}catch(e){}
+}
+persistSave(); /* write back the migrated shape */
+function saveTotalsLine(){
+  var r=saveData.resources,s=saveData.stats;
+  return 'Cave stores: Spirit '+r.spirit+' · Bamboo Hearts '+r.bambooHearts+
+    ' · Decor Shards '+r.decorShards+' · Portrait Shards '+r.portraitShards+
+    ' · Outfit Shards '+r.outfitShards+'<br>Clears '+s.clears+
+    ' · Best '+(s.bestRating||'—')+
+    ' · Best Time '+(s.bestTime!=null?fmtTime(s.bestTime):'—')+
+    ' · Runs '+s.totalRuns+' · Total Kills '+s.totalKills;
+}
+function renderSaveBar(){
+  var r=saveData.resources,s=saveData.stats,el=$('saveBar');
+  if(!el)return;
+  el.innerHTML='<span class="res">'+
+    '<span>Spirit <b>'+r.spirit+'</b></span>'+
+    '<span>Bamboo Hearts <b>'+r.bambooHearts+'</b></span>'+
+    '<span>Decor Shards <b>'+r.decorShards+'</b></span>'+
+    '<span>Portrait Shards <b>'+r.portraitShards+'</b></span>'+
+    '<span>Outfit Shards <b>'+r.outfitShards+'</b></span></span>'+
+    '<span class="meta">Clears '+s.clears+' · Best '+(s.bestRating||'—')+
+    ' · Best Time '+(s.bestTime!=null?fmtTime(s.bestTime):'—')+
+    ' · Runs '+s.totalRuns+' · Total Kills '+s.totalKills+'</span>';
+}
+function creditRewards(won,rating){
+  if(rewardCredited)return null;
+  rewardCredited=true;
+  var reward;
+  if(won){
+    var tier=rating==='S'?3:rating==='A'?2:1;
+    reward={
+      spirit:300+Math.max(0,lives)*40+(rating==='S'?150:rating==='A'?80:30),
+      bambooHearts:tier,decorShards:tier,
+      portraitShards:rating==='S'?2:1,outfitShards:rating==='S'?2:1
+    };
+  }else{
+    reward={spirit:60+kills*8,bambooHearts:0,decorShards:1,portraitShards:0,outfitShards:0};
+  }
+  var r=saveData.resources,s=saveData.stats;
+  r.spirit+=reward.spirit;r.bambooHearts+=reward.bambooHearts;
+  r.decorShards+=reward.decorShards;r.portraitShards+=reward.portraitShards;
+  r.outfitShards+=reward.outfitShards;
+  s.totalRuns++;s.totalKills+=kills;
+  if(won){
+    s.clears++;
+    if(s.bestTime==null||gameTime<s.bestTime)s.bestTime=gameTime;
+  }
+  var rank={S:4,A:3,B:2,C:1};
+  if(!s.bestRating||rank[rating]>rank[s.bestRating])s.bestRating=rating;
+  persistSave();renderSaveBar();
+  return reward;
+}
 
 /* ================= audio: music + sfx (Web Audio 合成，無外部檔案) =================
    配樂：古箏撥弦 + 笛子主旋律（D 宮五聲音階）；戰鬥加鼓點與琵琶式琶音，
@@ -1545,14 +1636,15 @@ function damageHero(h,dmg,fromPos){
   if(h.hp<=0){
     h.hp=0;h.dead=true;h.respawnT=5;h.model.group.visible=false;
     burst(heroChest(h),0xff5040,30,5,1.7);
+    lives--; /* shared 5 lives: each fall spends one, the fifth ends the trial */
     if(lives>0){
-      lives--;
       showBanner(h.cls.name+' is down','Revives beside an ally in 5s · Lives left: '+lives,2000);
       if(h.idx===activeIdx){
         var alive=heroes.filter(function(x){return x.inParty&&!x.dead;});
         if(alive.length)activeIdx=alive[0].idx;
       }
     }else{
+      lives=0;
       endGame(false);
     }
   }
@@ -2731,7 +2823,7 @@ function startGame(){
   if(party.length!==3)return;
   initAudio();sfx.click();setMusicDuck(1);setMusicMode('battle');
   clearField();resetHeroes();
-  lives=5;sp=0;kills=0;switches=0;gameTime=0;switchCd=0;shake=0;
+  lives=5;sp=0;kills=0;switches=0;gameTime=0;switchCd=0;shake=0;rewardCredited=false;
   state='playing';
   $('menu').classList.add('hidden');
   $('endMenu').classList.add('hidden');
@@ -2755,7 +2847,7 @@ function resumeGame(){
   lockPointer();
 }
 function toMenu(){
-  state='menu';setMusicDuck(1);setMusicMode('menu');
+  state='menu';setMusicDuck(1);setMusicMode('menu');renderSaveBar();
   clearField();resetHeroes();
   $('hud').classList.add('hidden');
   $('pauseMenu').classList.add('hidden');
@@ -2772,20 +2864,30 @@ function endGame(won){
   state='ended';mouseHold=false;btnHold=false;
   setMusicDuck(1);setMusicMode(won?'victory':'defeat'); /* 勝利小號角 / 失敗笛聲，之後回選單曲 */
   if(document.pointerLockElement)document.exitPointerLock();
-  var rating='—';
+  /* rating needs both lives and time; a failed run is C */
+  var rating='C';
   if(won){
-    if(lives>=4&&gameTime<260)rating='S';
-    else if(lives>=3||gameTime<320)rating='A';
+    if(lives>=4&&gameTime<=180)rating='S';
+    else if(lives>=2&&gameTime<=300)rating='A';
     else rating='B';
   }
+  var reward=creditRewards(won,rating); /* banked once per finished run */
   $('endKicker').textContent=won?'Bamboo Grove Trial · Cleared':'Bamboo Grove Trial · Failed';
   $('endTitle').textContent=won?'Bamboo Swordsman Defeated':'The Party Has Fallen';
   $('rating').textContent=rating;
   $('rating').style.color=won?'#e8c46a':'#8a9a94';
-  var lingqi=won?300+lives*40+(rating==='S'?150:rating==='A'?80:30):60+kills*8;
-  $('endReward').innerHTML=won
-    ?'Rewards: Spirit +'+lingqi+' · Bamboo Heart ×1 (rare material for cave decor)<br>The little spirit fox waits at your cave with the Spirit Array\'s harvest.'
-    :'Rewards: Spirit +'+lingqi+'<br>Dash or double-jump out of red circles, and remember switching heroes grants 0.5s of invincibility. Try again.';
+  var gained=reward
+    ?(won
+      ?'Rewards banked: Spirit +'+reward.spirit+' · Bamboo Hearts +'+reward.bambooHearts+
+       ' · Decor Shards +'+reward.decorShards+' · Portrait Shards +'+reward.portraitShards+
+       ' · Outfit Shards +'+reward.outfitShards
+      :'Consolation banked: Spirit +'+reward.spirit+' · Decor Shards +'+reward.decorShards)
+    :'Rewards already banked for this run.';
+  $('endReward').innerHTML=gained+
+    '<span class="totals">'+saveTotalsLine()+'</span>'+
+    (won
+      ?'<span class="tip">The little spirit fox waits at your cave with the Spirit Array\'s harvest.</span>'
+      :'<span class="tip">Dash or double-jump out of red circles, and remember switching heroes grants 0.5s of invincibility. Try again.</span>');
   $('stTime').textContent=fmtTime(gameTime);
   $('stKills').textContent=kills;
   $('stLives').textContent=Math.max(0,lives);
@@ -2958,6 +3060,7 @@ function updateCamera(dt,time){
 }
 
 /* ================= main loop ================= */
+renderSaveBar();
 resetHeroes();
 var lastNow=performance.now(),elapsed=0;
 function animate(){
@@ -2987,7 +3090,7 @@ function animate(){
       if(h.inParty&&h.idx!==activeIdx)updateAlly(h,dt);
       if(h.inParty&&h.dead){
         h.respawnT-=dt;
-        if(h.respawnT<=0&&lives>=0){
+        if(h.respawnT<=0&&lives>0){
           var mate=partyHeroes().filter(function(x){return !x.dead;})[0]||h;
           h.dead=false;h.hp=h.maxHp*0.7;h.invulnT=1.2;
           h.pos.set(mate.pos.x+rand(-1.5,1.5),0,mate.pos.z+rand(-1.5,1.5));
